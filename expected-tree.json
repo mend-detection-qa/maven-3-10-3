@@ -1,0 +1,202 @@
+{
+  "generated_at": "2026-12-11T12:00:00Z",
+  "packages": {
+    "aopalliance": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "aopalliance",
+        "scope": "compile"
+      },
+      "version": "1.0"
+    },
+    "checker-qual": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "org.checkerframework",
+        "scope": "compile"
+      },
+      "version": "3.37.0"
+    },
+    "commons-lang3": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "org.apache.commons",
+        "managed_by": "parent-dependencyManagement",
+        "scope": "compile"
+      },
+      "version": "3.14.0"
+    },
+    "error_prone_annotations": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.errorprone",
+        "scope": "compile"
+      },
+      "version": "2.21.1"
+    },
+    "failureaccess": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.guava",
+        "probe_note": "KEY ASSERTION: must appear after guava:32.1.3-jre wins the diamond conflict. Pre-3.10.3 bug drops this transitive.",
+        "scope": "compile"
+      },
+      "version": "1.0.1"
+    },
+    "guava": {
+      "dependencies": [
+        "failureaccess",
+        "listenablefuture",
+        "jsr305",
+        "checker-qual",
+        "error_prone_annotations",
+        "j2objc-annotations"
+      ],
+      "source": "registry",
+      "source_detail": {
+        "conflict_resolution": "nearest-wins: depth-1 direct over guice's depth-2 guava:31.0.1-jre",
+        "groupId": "com.google.guava",
+        "probe_note": "CONFLICT WINNER — guava:31.0.1-jre (via guice:5.1.0) loses to this direct dep",
+        "scope": "compile"
+      },
+      "version": "32.1.3-jre"
+    },
+    "guice": {
+      "dependencies": [
+        "aopalliance",
+        "javax.inject"
+      ],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.inject",
+        "probe_note": "guice's transitive guava:31.0.1-jre is omitted (conflict with direct guava:32.1.3-jre)",
+        "scope": "compile"
+      },
+      "version": "5.1.0"
+    },
+    "j2objc-annotations": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.j2objc",
+        "scope": "compile"
+      },
+      "version": "2.8"
+    },
+    "jackson-annotations": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.fasterxml.jackson.core",
+        "managed_by": "jackson-bom:2.15.2",
+        "scope": "compile"
+      },
+      "version": "2.15.2"
+    },
+    "jackson-core": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.fasterxml.jackson.core",
+        "managed_by": "jackson-bom:2.15.2",
+        "probe_note": "KEY ASSERTION: must be 2.15.2 in BOTH module-a (transitive) and module-b (direct). BOM inconsistency bug would cause module-b to see a different version.",
+        "scope": "compile"
+      },
+      "version": "2.15.2"
+    },
+    "jackson-databind": {
+      "dependencies": [
+        "jackson-annotations",
+        "jackson-core"
+      ],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.fasterxml.jackson.core",
+        "managed_by": "jackson-bom:2.15.2",
+        "probe_note": "KEY ASSERTION: must be 2.15.2 in BOTH module-a and module-b. Pre-3.10.3 BOM inconsistency bug allows module-b to diverge.",
+        "scope": "compile"
+      },
+      "version": "2.15.2"
+    },
+    "javax.inject": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "javax.inject",
+        "scope": "compile"
+      },
+      "version": "1"
+    },
+    "jsr305": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.code.findbugs",
+        "probe_note": "KEY ASSERTION: transitive of guava:32.1.3-jre; must appear post-3.10.3 fix",
+        "scope": "compile"
+      },
+      "version": "3.0.2"
+    },
+    "listenablefuture": {
+      "dependencies": [],
+      "source": "registry",
+      "source_detail": {
+        "groupId": "com.google.guava",
+        "probe_note": "KEY ASSERTION: transitive of guava:32.1.3-jre; must appear post-3.10.3 fix",
+        "scope": "compile"
+      },
+      "version": "9999.0-empty-to-avoid-conflict-with-guava"
+    },
+    "module-a": {
+      "dependencies": [
+        "jackson-databind",
+        "guava",
+        "guice",
+        "commons-lang3"
+      ],
+      "source": "local",
+      "source_detail": {
+        "groupId": "com.example.probe",
+        "path": "module-a"
+      },
+      "version": "1.0.0-SNAPSHOT"
+    },
+    "module-b": {
+      "dependencies": [
+        "jackson-databind",
+        "jackson-core",
+        "commons-lang3"
+      ],
+      "source": "local",
+      "source_detail": {
+        "groupId": "com.example.probe",
+        "path": "module-b"
+      },
+      "version": "1.0.0-SNAPSHOT"
+    }
+  },
+  "pm": "maven",
+  "pm_version_tested": "3.6",
+  "pm_version_under_test": "3.10.3",
+  "root": {
+    "dependencies": [
+      "module-a",
+      "module-b"
+    ],
+    "name": "bom-reactor-conflict-transitive",
+    "version": "1.0.0-SNAPSHOT"
+  },
+  "schema_version": "1.2",
+  "source_file": "/opt/qa-detection-agents/output/_call-a22d1ae81ecc/maven/bom-reactor-conflict-transitive-20261211-111916/pom.xml",
+  "warnings": [
+    "guava:31.0.1-jre (via com.google.inject:guice:5.1.0) omitted — conflict resolved by Maven nearest-wins in favour of direct guava:32.1.3-jre",
+    "Pre-3.10.3 regression target (tree_structure): failureaccess, listenablefuture, jsr305, checker-qual, error_prone_annotations, j2objc-annotations may be absent from Mend output when scanned with Maven < 3.10.3",
+    "Pre-3.10.3 regression target (version_constraints): jackson-databind and jackson-core may appear at a version other than 2.15.2 in module-b when scanned with Maven < 3.10.3 due to BOM propagation bug",
+    "Transitive versions derived from known Maven Central metadata; verify with mvn dependency:tree before updating expected-tree.json"
+  ]
+}
