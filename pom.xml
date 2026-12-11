@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+           https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example.probe</groupId>
+  <artifactId>bom-reactor-conflict-transitive</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>Probe: BOM reactor consistency + conflict-winner transitive drop</name>
+  <description>
+    Exercises two Maven 3.10.3 bug fixes simultaneously:
+    (1) Transitive deps of a diamond-conflict winner were sometimes
+        dropped from the resolved tree (pre-3.10.3).
+    (2) A BOM imported in one reactor module was not consistently
+        applied to sibling modules' dependency management (pre-3.10.3).
+  </description>
+
+  <modules>
+    <module>module-a</module>
+    <module>module-b</module>
+  </modules>
+
+  <!--
+    Parent-level dependencyManagement does two things:
+    (a) Imports com.fasterxml.jackson:jackson-bom:2.15.2, which pins
+        all jackson-core/databind/annotations to 2.15.2 for every
+        child module that declares them without a version.
+        Pre-3.10.3 bug: this BOM was not consistently propagated to
+        every sibling module in the same reactor build, so module-b
+        could silently resolve jackson-* at whatever transitive version
+        Maven would pick without BOM guidance.
+    (b) Pins org.apache.commons:commons-lang3:3.14.0 directly in
+        dependencyManagement, also exercising parent-level version
+        inheritance.
+  -->
+  <dependencyManagement>
+    <dependencies>
+
+      <!-- BOM import — the shared version authority for Jackson -->
+      <dependency>
+        <groupId>com.fasterxml.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>2.15.2</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- Direct pin in parent depMgmt — exercises simple inheritance -->
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-lang3</artifactId>
+        <version>3.14.0</version>
+      </dependency>
+
+    </dependencies>
+  </dependencyManagement>
+
+</project>
