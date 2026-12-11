@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+           https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.example.probe</groupId>
+    <artifactId>bom-reactor-conflict-transitive</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>module-b</artifactId>
+  <packaging>jar</packaging>
+
+  <name>Module B — BOM sibling consistency check</name>
+
+  <!--
+    This module exercises Concern 1 (BOM reactor consistency) in
+    isolation from the conflict scenario.
+
+    Both jackson-databind and jackson-core carry NO version here.
+    Both should resolve to 2.15.2 from the parent's BOM import of
+    jackson-bom:2.15.2.
+
+    Pre-3.10.3 bug: the BOM imported in the parent (which module-a
+    was processed under) might not be consistently applied to this
+    sibling module. As a result, jackson-databind could resolve to
+    whatever transitive version Maven picks (e.g. 2.14.x from some
+    other transitive chain), causing version inconsistency between
+    module-a (2.15.2 from BOM) and module-b (incorrect version).
+
+    Post-3.10.3: both module-a and module-b must report
+    jackson-databind:2.15.2 and jackson-core:2.15.2.
+
+    commons-lang3 also exercises the simpler parent depMgmt path.
+  -->
+  <dependencies>
+
+    <!-- BOM-managed: must resolve to 2.15.2 same as module-a -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <!-- no <version> — from jackson-bom:2.15.2 via parent -->
+    </dependency>
+
+    <!-- BOM-managed: must resolve to 2.15.2 -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-core</artifactId>
+      <!-- no <version> — from jackson-bom:2.15.2 via parent -->
+    </dependency>
+
+    <!-- Parent depMgmt pin: must resolve to 3.14.0 -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <!-- no <version> — from parent depMgmt -->
+    </dependency>
+
+  </dependencies>
+
+</project>
