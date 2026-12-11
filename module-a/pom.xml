@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+           https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.example.probe</groupId>
+    <artifactId>bom-reactor-conflict-transitive</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>module-a</artifactId>
+  <packaging>jar</packaging>
+
+  <name>Module A — BOM consumer + diamond conflict source</name>
+
+  <!--
+    This module exercises BOTH probe concerns simultaneously:
+
+    Concern 1 — BOM version consistency:
+      jackson-databind and commons-lang3 carry NO version here.
+      Their versions are inherited from the parent's dependencyManagement:
+        jackson-databind → 2.15.2  (from jackson-bom import)
+        commons-lang3   → 3.14.0  (direct pin in parent)
+      Pre-3.10.3 bug: if BOM propagation was broken, jackson-databind
+      could resolve to a transitive-driven version instead of 2.15.2.
+
+    Concern 2 — Conflict-winner transitive drop:
+      guava:32.1.3-jre is declared directly (depth 1).
+      guice:5.1.0 transitively pulls guava:31.0.1-jre (depth 2).
+      Maven nearest-wins → guava:32.1.3-jre wins.
+      guava:32.1.3-jre's own transitives — failureaccess:1.0.1,
+      listenablefuture:9999.0-empty-to-avoid-conflict-with-guava,
+      jsr305:3.0.2, checker-qual:3.37.0, error_prone_annotations:2.21.1,
+      j2objc-annotations:2.8 — MUST all appear in the resolved tree.
+      Pre-3.10.3 bug: these transitives were sometimes silently dropped
+      after the conflict resolver finished.
+  -->
+  <dependencies>
+
+    <!-- BOM-managed: version comes from jackson-bom:2.15.2 via parent -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <!-- no <version> — intentional, supplied by BOM -->
+    </dependency>
+
+    <!--
+      Direct guava at 32.1.3-jre (depth 1 from this module).
+      WINNER in the diamond conflict against guice's transitive
+      guava:31.0.1-jre (depth 2).
+      Its own transitives must all appear post-3.10.3 fix.
+    -->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>32.1.3-jre</version>
+    </dependency>
+
+    <!--
+      guice:5.1.0 transitively requires guava:31.0.1-jre.
+      That transitive guava loses to the direct guava:32.1.3-jre above.
+      guice's own direct transitive deps (aopalliance, javax.inject)
+      must still appear even though its guava dep was overridden.
+    -->
+    <dependency>
+      <groupId>com.google.inject</groupId>
+      <artifactId>guice</artifactId>
+      <version>5.1.0</version>
+    </dependency>
+
+    <!-- Parent depMgmt pin — no version needed here -->
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <!-- no <version> — intentional, supplied by parent depMgmt -->
+    </dependency>
+
+  </dependencies>
+
+</project>
